@@ -13,7 +13,7 @@ from receipts import accepted_tasks, append_receipt, new_receipt, read_receipts,
 
 CONTROLLER_BRANCH = "research/autonomous-controller"
 ALLOWED_VALIDATION = {
-    "validate_garc": (sys.executable, "-m", "unittest", "discover",
+    "validate_garc": (sys.executable, "-B", "-m", "unittest", "discover",
                       "-s", "garc", "-p", "test_*.py", "-v"),
 }
 MAX_TIMEOUT_SECONDS = 300

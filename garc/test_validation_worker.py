@@ -42,7 +42,7 @@ class ValidationWorkerTests(unittest.TestCase):
         evidence = json.loads(artifact.read_text())
         self.assertEqual(evidence["status"], "passed")
         command = run.call_args.args[0]
-        self.assertEqual(command[1:], ["-m", "unittest", "discover", "-s", "garc",
+        self.assertEqual(command[1:], ["-B", "-m", "unittest", "discover", "-s", "garc",
                                       "-p", "test_*.py", "-v"])
         self.assertNotIn("shell", run.call_args.kwargs)
 
