@@ -87,7 +87,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update -qq
-          sudo apt-get install -y yosys
+          sudo apt-get -o Acquire::Retries=5 install -y yosys
           mkdir -p "$RUNNER_TEMP/openxc7"
           archive="$RUNNER_TEMP/openxc7.tgz"
           curl -fL --retry 3 https://github.com/cavearr/toolchain-openxc7-releases/releases/download/2026-11-19/openxc7-toolchain-linux-x86-64-20261119.tgz -o "$archive"
