@@ -147,7 +147,10 @@ def analyze(kind: str, weight_path: Path, model_source: Path, groups: list[int],
             for i in range(prompts):
                 prompt_bytes, _ = make_prompt(i)
                 tokens = torch.tensor(list(prompt_bytes), dtype=torch.long).unsqueeze(0)
-                baseline = model(tokens)[0].to(torch.float64)
+                baseline_batch = model(tokens)[0]
+                if baseline_batch.shape[:2] != tokens.shape:
+                    raise ValueError(f"Unexpected FP32 logits shape for {kind}: {baseline_batch.shape}")
+                baseline = baseline_batch[0].to(torch.float64)
                 if not bool(torch.isfinite(baseline).all()):
                     raise ValueError(f"Nonfinite FP32 logits for {kind}, prompt {i}")
                 target = tokens[0, 1:]
@@ -159,9 +162,14 @@ def analyze(kind: str, weight_path: Path, model_source: Path, groups: list[int],
                 for group_size, monitor in monitors.items():
                     monitor.attach(model)
                     try:
-                        logits = model(tokens)[0].to(torch.float64)
+                        logits_batch = model(tokens)[0]
                     finally:
                         monitor.close()
+                    if logits_batch.shape[:2] != tokens.shape:
+                        raise ValueError(
+                            f"Unexpected logits shape for {kind}, group {group_size}: {logits_batch.shape}"
+                        )
+                    logits = logits_batch[0].to(torch.float64)
                     if not bool(torch.isfinite(logits).all()):
                         raise ValueError(f"Nonfinite logits for {kind}, prompt {i}, group {group_size}")
                     mode = f"g{group_size}"
