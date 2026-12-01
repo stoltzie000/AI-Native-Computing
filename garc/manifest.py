@@ -1,6 +1,6 @@
 """Strict declarative task eligibility; never executes manifest content."""
 import re
-ALLOWED = {"inspect_state"}
+ALLOWED = {"inspect_state", "validate_garc"}
 def eligible(task, head, completed):
     if not isinstance(task, dict) or set(task) != {"id", "revision", "operation"}:
         return False

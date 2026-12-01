@@ -4,6 +4,9 @@ from pathlib import Path
 from controller import BRANCHES
 from manifest import eligible
 
+CONTROLLER_BRANCH = "research/autonomous-controller"
+TASK_BRANCHES = BRANCHES + (CONTROLLER_BRANCH,)
+
 def plan(queue, heads, completed):
     if not isinstance(queue, dict) or set(queue) != {"version","paused","tasks"}:
         raise ValueError("Invalid queue")
@@ -17,8 +20,12 @@ def plan(queue, heads, completed):
         if not isinstance(entry, dict) or set(entry) != {"branch","task"}:
             raise ValueError("Invalid entry")
         branch, task = entry["branch"], entry["task"]
-        if branch not in BRANCHES or not isinstance(task, dict):
+        if branch not in TASK_BRANCHES or not isinstance(task, dict):
             raise ValueError("Invalid branch or task")
+        operation = task.get("operation") if isinstance(task, dict) else None
+        if ((branch == CONTROLLER_BRANCH and operation != "validate_garc")
+                or (branch != CONTROLLER_BRANCH and operation != "inspect_state")):
+            raise ValueError("Operation is not allowed for this branch")
         ident = task.get("id")
         if not isinstance(ident, str) or ident in seen:
             raise ValueError("Invalid or duplicate task ID")
