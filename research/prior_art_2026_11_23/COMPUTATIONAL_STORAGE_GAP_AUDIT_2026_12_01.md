@@ -42,3 +42,20 @@ This was a targeted public-web and primary-source search, not a literal census o
 - BittWare, **Query Processing Unit partner page**: https://www.bittware-molex.com/ja/partners/eideticom-query-processing-unit/
 
 Accessed December 1, 2026. Vendor capability statements are attributed as claims; they are not treated as independently measured results.
+
+## Follow-up found December 1 — NearSEE and the actionable gap
+
+A broader follow-up search found **NearSEE: Near-Storage Expert Execution for Edge Inference of Mixture-of-Experts LLMs** (2026 preprint): https://easychair.org/publications/preprint/4fpWj/download. This is direct prior work for storage-side expert-FFN execution, so that architecture should not be proposed again as a new concept.
+
+NearSEE evaluates FP32 Mixtral-8x7B on Linux with an i7-8700K and one or two Samsung SmartSSD/KU15P devices. Its disclosed workload uses a 17-token prompt, 128 generated tokens, and batch sizes 1–24. The results show workload dependence: in the diverse-prompt B24 case, optimized `llama.cpp` reports 0.4052 decode tokens/s versus 0.2911 for NearSEE-2CSD, while homogeneous prompt batching favors the CSD path. The paper attributes this to routing concentration and smaller per-expert activation groups under diverse prompts. The source paper did not expose an artifact/repository link in the version reviewed, so the reported system is not presently a turnkey reproduction target.
+
+This leaves one defensible, low-cost next task: **a software-only applicability gate for a Qwen-family MoE workload**, using the already completed Qwen FFN traffic/accounting work as a starting point. It would answer whether a routed-expert workload changes the project's reuse, residency, and data-movement assumptions enough to merit any target-specific research. It should use public model configuration and published NearSEE measurements; it must not claim NearSEE performance replication. This is a feasibility screen, not a new architecture or a performance result.
+
+The gate may fail immediately: the current local checkpoint is dense Qwen2.5-7B, not an MoE model, and neither the NoLoad documentation reviewed nor Phison's announcement establishes an executable target for this workload. If a suitable public Qwen MoE model/configuration cannot be mapped to the existing host and evidence contract without acquiring new artifacts, stop at that point. A positive analytical screen would justify only a next-stage target/software-evidence check—not hardware purchase or FPGA work.
+
+### NearSEE source details
+
+- Paper’s partition: host retains routing, attention, KV, and token-dependent control; SmartSSD computes selected expert FFNs.
+- Platform/workload: Linux 5.4, i7-8700K, 32/64 GB host-memory budgets, SmartSSD with KU15P FPGA, Mixtral-8x7B-Instruct FP32, 17-token prompt, fixed 128 generated tokens.
+- Reported routing contrast at B24: homogeneous prompts activate 2.00 experts per layer-step with 24 rows per active group; diverse prompts activate 7.95 experts with 6.04 rows per active group.
+- The claim is scoped to its device and workload. It is not evidence of NoLoad compatibility, Windows support, or Qwen MoE performance.
