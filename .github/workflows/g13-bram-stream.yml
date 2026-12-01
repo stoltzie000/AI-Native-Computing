@@ -53,7 +53,25 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [full, bringup]
+        include:
+          - profile: full
+            product_pipe: false
+            seed: 1
+          - profile: full
+            product_pipe: false
+            seed: 2
+          - profile: bringup
+            product_pipe: false
+            seed: 1
+          - profile: full
+            product_pipe: true
+            seed: 1
+          - profile: full
+            product_pipe: true
+            seed: 2
+          - profile: bringup
+            product_pipe: true
+            seed: 1
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
@@ -76,13 +94,14 @@ jobs:
           echo "ef11527014cec4b2ebef4014461080c2d7f820f13595b280a0142c9d58e8f5dc  $archive" | sha256sum -c -
           tar -xzf "$archive" -C "$RUNNER_TEMP/openxc7"
           export PATH="$RUNNER_TEMP/openxc7/bin:$PATH"
-          flags=()
+          flags=(--seed "${{ matrix.seed }}")
+          if [[ "${{ matrix.product_pipe }}" == 'true' ]]; then flags+=(--product-pipe); fi
           if [[ "${{ matrix.profile }}" == 'bringup' ]]; then flags+=(--bitstream); fi
           python3 experiments/g13_qact_offset/fpga/route.py build --profile "${{ matrix.profile }}" "${flags[@]}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: arty-route-${{ matrix.profile }}
+          name: arty-route-${{ matrix.profile }}-pipe-${{ matrix.product_pipe }}-seed-${{ matrix.seed }}
           path: |
             build/board-yosys.log
             build/board-route.log
@@ -91,7 +110,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: matrix.profile == 'bringup' && steps.route.outcome == 'success'
         with:
-          name: arty-a7-100t-bram-image
+          name: arty-a7-100t-bram-image-pipe-${{ matrix.product_pipe }}-seed-${{ matrix.seed }}
           path: |
             build/arty-bram-6m25.bit
             build/image-manifest.json

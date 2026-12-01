@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 // Arty A7-100T fixed-workload demonstration. BTN0 restarts the 24-case
 // sequence. LD4 and LD5 latch pass and failure respectively.
-module arty_bram_selftest(input wire clk, reset_button, output reg passed, failed);
+module arty_bram_selftest #(parameter PRODUCT_PIPE=0)(input wire clk, reset_button, output reg passed, failed);
     (* ASYNC_REG = "TRUE" *) reg [1:0] reset_pipe = 2'b11;
     always @(posedge clk or posedge reset_button) begin
         if (reset_button) reset_pipe <= 2'b11;
@@ -32,7 +32,7 @@ module arty_bram_selftest(input wire clk, reset_button, output reg passed, faile
         if (next_word) word <= stimulus[issued];
         expected_word <= expected[expected_address];
     end
-    qact_mxu_stream_bram dut(
+    qact_mxu_stream_bram #(.PRODUCT_PIPE(PRODUCT_PIPE)) dut(
         .clk(clk), .rst_n(rst_n), .input_valid(word_valid && running), .input_ready(ready),
         .input_data(word), .output_valid(valid), .output_ready(running),
         .output_data(result), .output_last(last)

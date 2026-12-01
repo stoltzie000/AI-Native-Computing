@@ -2,7 +2,7 @@
 // One frame: 80 little-endian weight words, 3 offset words (10 bytes
 // plus 2 pad bytes), 5 weight scales, then 64 raw FP32 activations.
 // The result is five FP32 beats. One frame in flight; reset cancels it.
-module qact_mxu_stream_bram(
+module qact_mxu_stream_bram #(parameter PRODUCT_PIPE=0)(
     input wire clk, rst_n,
     input wire input_valid, output wire input_ready, input wire [31:0] input_data,
     output wire output_valid, input wire output_ready,
@@ -22,7 +22,7 @@ module qact_mxu_stream_bram(
     wire [1:0] q_kind;
     wire [7:0] q_data;
     wire collecting = state == COLLECT;
-    qact_row_stream_bram qact(
+    qact_row_stream_bram #(.PRODUCT_PIPE(PRODUCT_PIPE)) qact(
         .clk(clk), .rst_n(rst_n), .input_valid(state == ACTIVATIONS && input_valid),
         .input_ready(q_input_ready), .input_data(input_data), .output_valid(q_valid),
         .output_ready(collecting), .output_data(q_data), .output_kind(q_kind),

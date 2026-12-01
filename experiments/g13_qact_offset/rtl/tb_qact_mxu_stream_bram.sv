@@ -1,11 +1,11 @@
 `timescale 1ns/1ps
-module tb_qact_mxu_stream_bram;
+module tb_qact_mxu_stream_bram #(parameter PRODUCT_PIPE=0);
     reg clk=0, rst_n=0, input_valid=0, output_ready=0;
     always #5 clk = !clk;
     reg [31:0] input_data=0;
     wire input_ready, output_valid, output_last;
     wire [31:0] output_data;
-    qact_mxu_stream_bram dut(.*);
+    qact_mxu_stream_bram #(.PRODUCT_PIPE(PRODUCT_PIPE)) dut(.*);
 
     reg [31:0] frames[0:3647], results[0:119], scales[0:23];
     reg [7:0] codes[0:1535], offsets[0:191];

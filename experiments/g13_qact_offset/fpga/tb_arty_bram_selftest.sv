@@ -1,10 +1,10 @@
 `timescale 1ns/1ps
-module tb_arty_bram_selftest;
+module tb_arty_bram_selftest #(parameter PRODUCT_PIPE=0);
     reg clk=0, reset_button=0;
     wire passed, failed;
     reg corrupt;
     always #5 clk=!clk;
-    arty_bram_selftest dut(.*);
+    arty_bram_selftest #(.PRODUCT_PIPE(PRODUCT_PIPE)) dut(.*);
     initial begin
         #1; reset_button=1; corrupt=$test$plusargs("corrupt");
         if (corrupt) dut.expected[37] = dut.expected[37] ^ 32'h1;
