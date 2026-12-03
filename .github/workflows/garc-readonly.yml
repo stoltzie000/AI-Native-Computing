@@ -11,6 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   inspect:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -27,5 +28,30 @@ jobs:
         with:
           name: garc-evidence
           path: garc-evidence.jsonl
+          if-no-files-found: warn
+          retention-days: 30
+
+  validate-one:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/research/autonomous-controller'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Run one pinned validation
+        env:
+          GARC_REVISION: ${{ github.sha }}
+        run: |
+          git switch --create research/autonomous-controller "$GARC_REVISION"
+          python3 -B garc/manual_validate.py --revision "$GARC_REVISION" \
+            --task-id "manual-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            --output "$RUNNER_TEMP/garc-manual"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: garc-manual-validation
+          path: ${{ runner.temp }}/garc-manual/
           if-no-files-found: warn
           retention-days: 30

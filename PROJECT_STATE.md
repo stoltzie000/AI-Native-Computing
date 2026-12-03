@@ -343,3 +343,12 @@ GARC checkpoint: versioned repository-backed queue and read-only eligibility pla
 **Scope boundary:** This demonstrates one bounded, read-only validation task end-to-end. It does not demonstrate an AI engineering worker implementing a source change, automatic queue advancement, concurrent lease protection, a separate gate service, or autonomous CI persistence. The queue remains paused. `__pycache__/` and Python bytecode are now ignored so routine test imports do not dirty local checkouts.
 
 **Next eligible action:** Wire one manually dispatched controller-branch validation task through deterministic queue selection and the fixed worker without enabling hosted write permissions or unpausing recurring execution. Then add bounded leases/recovery and independently hosted gate validation before claiming autonomous engineering execution. Keep AI-provider/billed activity out of scope absent authorization.
+
+## 2026-12-03 checkpoint — explicit one-shot validation entry point
+
+`garc/manual_validate.py` submits one pinned controller validation through the
+existing planner, fixed-command worker, and completion gate. It does not start
+or modify the persisted queue. Evidence and decisions are written outside the
+checkout. The branch workflow defines a manual-only equivalent, but GitHub
+requires default-branch registration before dispatch. Default branch and
+recurring execution are unchanged. See `garc/DESIGN.md` for invocation.
